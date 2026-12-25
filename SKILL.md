@@ -1,9 +1,7 @@
 ---
 name: academic-abstract-writer
 description: "Guide AI agents to write, rewrite, evaluate, and translate Chinese and English abstracts for journal papers and graduate theses using a fixed logic template: background and significance, specific object and failure threat, research gap, proposed method, validated results, and implication. Use when the user asks for an abstract, 摘要, 论文摘要, 学位论文摘要, 毕业论文摘要, 期刊摘要, 英文摘要, Abstract, or Chinese-English abstract translation in science, engineering, or related fields."
-version: 1.0.0
-license: MIT
-agent_created: true
+version: 1.1.0
 ---
 
 # 学术论文摘要写作（期刊 / 学位论文 · 中英文）
@@ -12,14 +10,7 @@ agent_created: true
 
 把用户提供的研究内容写成**逻辑闭合、格式合规、证据不越界**的中英文摘要。默认适用于理工科与交叉学科的期刊论文和学位论文；若目标期刊或学校有强制模板（结构式摘要、字数上限、是否允许“本文”等），**以目标规范优先**，再按本 skill 的逻辑重排。
 
-先读本文件，再按需读取：
-
-- 写期刊摘要：`references/journal-abstract.md`
-- 写学位论文摘要：`references/thesis-abstract.md`
-- 写英文或中英双语：`references/bilingual-writing.md`
-- 改写、诊断、终审：`references/quality-gates.md`
-- 直接套用骨架：`assets/templates/`
-- 对照完整范例：`assets/examples/`
+本文件是自包含规范：核心模板、成稿规则、双语规范、自检清单均在本文中，无需额外附件。
 
 ## 第一步：判断四件事
 
@@ -27,7 +18,7 @@ agent_created: true
 | --- | --- | --- |
 | 体裁 | 期刊论文 / 学位论文 | 有“研究内容如下”、多个研究内容、章节对应关系 → 学位论文；单一方法、单一实验验证 → 期刊论文。无法判断且材料充足时先按期刊写并说明假设；完全无材料时只问一句“期刊论文还是学位论文？” |
 | 任务 | 成稿 / 改写 / 诊断 / 模板 / 翻译 | 成稿给成品；改写给修改稿和关键修改；诊断给问题清单和修改稿；模板给带槽位骨架；翻译给双语对照。 |
-| 语言 | 中文 / 英文 / 中英双语 | 默认跟随用户语言；要求“英文摘要”或“中英文”时输出对应版本。双语不是逐字翻译，按 `references/bilingual-writing.md` 做逻辑槽位对齐。 |
+| 语言 | 中文 / 英文 / 中英双语 | 默认跟随用户语言；要求“英文摘要”或“中英文”时输出对应版本。双语不是逐字翻译，按逻辑槽位对齐。 |
 | 证据 | 充足 / 部分缺失 / 只有题目 | 只使用用户材料中的事实；缺失关键事实时先问，或输出明确标注的“待补全稿”，不得编造。 |
 
 ## 第二步：建立事实表（内部完成，不必原样输出）
@@ -41,9 +32,7 @@ agent_created: true
 
 区分三类信息：**用户明确给出的事实**（必须保留）、**可从材料合理概括的结论**（可以写）、**材料中没有的事实**（不得添加，尤其是数字、数据集、对比方法、应用效果、“首次”“填补空白”）。
 
-## 第三步：核心逻辑模板
-
-### A. 期刊摘要：5 个环节，默认 1 段、5–7 句
+## 第三步：期刊摘要——5 个环节，默认 1 段、5–7 句
 
 默认中文约 250–350 字，英文约 150–250 词；以期刊规定为准。不写小标题、不引用文献、不出现图表公式。
 
@@ -53,13 +42,28 @@ agent_created: true
 4. **研究缺口**：当前/现有研究在……方面仍存在……、……等问题，难以满足……需求。
 5. **方案、结果与价值**：基于此，本文提出……方法，实现了……；结果表明/实验验证了……，有效提升/解决了……，为……提供了……。
 
-硬性要求：第 1 句只承担背景，不提前堆方法；第 4 句的缺口必须正好是第 5 句方法要解决的问题；结果必须回应缺口，不能换题；价值不能超出结果能支撑的范围。
+**逐环节要点**
 
-### B. 学位论文摘要：背景意义段 + 内容段
+- **① 背景**：只写宏观趋势或领域需求，不提前出现方法、结果。避免“随着科技的发展”这种可套用于任何论文的空话。
+- **② 对象**：A 必须具体、稳定，后文不换对象；应用场景保留 2–3 个即可。
+- **③ 威胁与意义**：写清“失效模式 + 后果 + 对谁有威胁 + 解决意义”。不把概率性风险写成“必然导致”；不只写“具有重要意义”而不说对谁有意义。
+- **④ 缺口**：具体、可验证，并与第⑤环节的方法一一对应；缺口数量不超过方法实际回应的数量。没有证据不写“无人研究”“尚属空白”。
+- **⑤ 方案与结果**：用“通过[核心机制]实现[能力]”概括方法，不堆模块清单；结果写清“在什么数据/工况下、相对什么、达到什么/验证了什么”；没有数字时也要有验证方式与定性结论。价值只写到结果能支撑的范围。
+
+**推荐句式**
+
+- 中文：随着[领域趋势]……，[对象/系统]的[可靠性/性能]受到广泛关注。A 作为……的关键……，广泛应用于……，在……中发挥关键作用。然而，A 在……下易发生……，一旦失效将导致……，严重威胁……；因此，实现……对……具有重要意义。当前研究在……下仍存在……、……等问题，难以满足……需求。基于此，本文提出……方法，通过……实现了……。结果表明，在……下，……，验证了所提方法的[准确性/有效性/适用性/鲁棒性]，为……提供了……。
+- English: With the rapid development of ..., ... has attracted increasing attention. As a key component of ..., A is widely used in ... and plays a critical role in ... . However, A is prone to ... under ..., which can lead to ... and seriously threaten ... . Therefore, accurate/early ... is of great significance for ... . Existing studies still suffer from ... and ... under ... and can hardly meet the requirements of ... . To address these problems, this paper proposes ... that ..., thereby achieving ... . Experimental results show that ..., confirming the ... of the proposed method and providing ... for ... .
+
+**结构式摘要例外**：若期刊强制要求 Background / Methods / Results / Conclusions 等小标题，按小标题重组：Background = ①+②+③+④；Methods = ⑤的方法与核心机制；Results = ⑤的结果；Conclusions = ⑤的价值与边界。各节不重复同一句话。
+
+**期刊摘要禁忌**：第一句堆方法；方法先于缺口；一段里两个对象/两种方法；只有“效果良好”没有验证；无依据写“首次/填补空白/国际领先/彻底解决/100%”；出现文献引用、图表编号、公式、章节号；把学位论文的“首先/然后/最后”流水账塞进期刊摘要。
+
+## 第四步：学位论文摘要——背景意义段 + 内容段
 
 默认中文约 1000–1500 字，英文约 600–900 词；以学校规定为准。正文分段，通常 1 个背景段 + 2–4 个内容段。
 
-**背景意义段（1 段，5–8 句）**
+### 4.1 背景意义段（1 段，5–8 句）
 
 1. 领域趋势与背景。
 2. 研究对象是什么中的关键结构/设备，重要在哪里（有占比、成本、故障比例等数据才写）。
@@ -69,36 +73,147 @@ agent_created: true
 6. 但当前研究仍存在……等问题，严重制约……发展。
 7. 过渡：基于此，本文为解决上述问题，围绕……开展研究，主要研究内容如下。
 
-**内容段（每个研究内容 1 段，通常 2–4 段；每段二选一，不混用）**
+**逐环节句式**
 
-- **写法○1（目的导向）**：为了……，本文提出/设计……方法/装置/模型，……（效果或意义可放前也可放后）。首先，……，实现/完成……；然后，……，实现/完成……；最后，……，实现/完成……。结果表明，……，有效提升/实现了……，为……奠定基础/提供技术手段。
-- **写法○2（问题导向）**：针对……问题，本文提出……方法。首先，……，实现/完成……；然后，……，实现/完成……；最后，……，实现/完成……。结果表明，……，有效提升/实现了……，为……奠定基础/提供技术手段（更宏观）。
+- ① 随着[领域趋势/国家战略/行业需求]，[研究对象/系统]的[可靠性/安全性/性能]受到广泛关注。
+- ② [对象]作为[系统]的核心[部件/设备/结构]，承担着[功能]，其成本约占[整机/系统]成本的[比例]（有数据才写）。
+- ③ 然而，[对象]长期工作在[工况/环境]下，易发生[故障模式 1]、[故障模式 2]等故障，一旦失效将导致[后果 1]、[后果 2]，甚至引发[安全事故]。
+- ④ 因此，实现[早期/准确/有效][检测/诊断/预测/评估]，能够降低[成本/风险]、保障[安全/可靠运行]，具有重要意义。
+- ⑤ 近年来，[研究方向]已成为该领域的研究热点/主流途径；现有研究通常通过[手段]获取[数据/特征]，分析[关系/机理/规律]，进而得到[识别结果/评估结论/设计依据]。
+- ⑥ 然而，当前研究在[条件/场景]下仍存在[问题 1]、[问题 2]等不足，严重制约了[技术/对象]的[现场应用/发展]。
+- ⑦ 基于此，本文为解决上述问题，围绕[总体目标]开展研究，主要研究内容如下。
 
-选择规则：该研究内容以明确目标、新方法/新装置为主线时用○1；直接瞄准一个具体瓶颈或缺陷时用○2。不同内容段可以分别选用，但同一段内不要同时出现“为了……”和“针对……问题”两个开头。
+**English background pattern**: With the advancement of ..., the reliability of ... has attracted widespread attention. As the core component of ..., [object] performs ...; its cost accounts for about ...% of the total cost (use a figure only when data are available). However, [object] operates under ... and is prone to ..., which can cause ... . Therefore, accurate early ... is of great significance for reducing ... and ensuring ... . In recent years, ... has become a research hotspot; existing studies typically ... through ..., analyze ..., and then obtain ... . However, current studies still suffer from ... under ..., which seriously restricts ... . To address these problems, this thesis investigates ... . The main research contents are as follows.
 
-**首先/然后/最后不是凑数**：三步必须构成递进链条，前一步的输出是后一步的输入，例如“特征提取→模型识别→跨域适配”“机理分析→模型构建→实验验证”。每一步都要落到一个具体能力或产出，不能写成三个互不相干的模块清单。若只有两步，合并为“首先……然后……”；若有四步，合并为三个阶段，不要硬凑。
+**背景段禁忌**：只写“很重要、是热点”而没有缺口；背景段展开本文方法细节；占比、数字没有依据；缺口写成“缺乏创新”“不够深入”这类空话；列了四五个缺口，后文内容段只回应一个。
 
-“研究内容如下”之后必须紧跟具体内容段；每个内容段对应一个研究内容/核心章节，而不是“第一章是绪论”这类目录复述。可选的总结段只在需要升华整体价值时使用，不重复各段结果，默认不单独写。
+### 4.2 内容段（每个研究内容 1 段，通常 2–4 段；每段二选一，不混用）
 
-## 第四步：缺口处理与成稿
+**写法○1（目的导向）**
+
+> 为了……，本文提出/设计……方法/装置/模型，……（效果或意义可放前也可放后）。首先，……，实现/完成……；然后，……，实现/完成……；最后，……，实现/完成……。结果表明，……，有效提升/实现了……，为……奠定基础/提供技术手段。
+
+**写法○2（问题导向）**
+
+> 针对……问题，本文提出……方法。首先，……，实现/完成……；然后，……，实现/完成……；最后，……，实现/完成……。结果表明，……，有效提升/实现了……，为……奠定基础/提供技术手段（更宏观）。
+
+**怎么选**：该研究内容以明确目标、新方法/新装置为主线时用○1；直接瞄准一个具体瓶颈或缺陷时用○2。不同内容段可以分别选用，但同一段内不要同时出现“为了……”和“针对……问题”两个开头。
+
+**逐句要点**
+
+1. **开头**：○1 的目的必须是背景段缺口的具体化，紧跟方法名称与核心特征；○2 的问题必须具体到条件、对象和后果，不能写“针对现有方法的不足”。两种写法都要在开头给出方法名称。
+2. **首先**：写清输入是什么、做了什么、得到什么中间结果，用“实现/完成/构建/获得”收尾。
+3. **然后**：必须使用上一步的产出，写清如何进一步处理、得到什么；不能写成“另外还做了模块 B”。
+4. **最后**：完成最终目标（识别/评估/决策/输出），写清输出是什么。
+5. **结果表明**：写验证方式、具体结果、相对比较或适用范围；再用“有效提升/实现/降低了……”回扣开头的问题或目的。没有数字时，写清“在什么数据/工况下、相对什么、验证了什么”。
+6. **意义句**：为……奠定基础/提供技术手段/提供技术支撑；可以更宏观，但不要超出结果能支撑的范围。
+
+**“首先/然后/最后”必须形成递进链**：三步不是三个并列模块，而是前一步的输出作为后一步的输入。常见链条：特征提取→特征增强/选择→分类识别；机理建模→实验/仿真→对比验证；状态感知→风险评估→维护决策；共享特征提取→分布对齐→伪标签自适应。每一步至少有一个能力动词：实现、完成、构建、获得、提升、降低、消除、输出、生成、识别、评估、决策。只有两步时合并为“首先……然后……”；有四步时合并为三个阶段，不要硬凑。
+
+**内容段禁忌**：只写“首先研究了 A、然后研究了 B、最后研究了 C”的目录式流水账；每步没有产出；每段没有“结果表明”；意义句每段都“填补空白、国际领先”；内容段与背景段缺口脱节；把“（1）（2）”写成章节号复述。
+
+### 4.3 多内容段的组织
+
+- **一个内容段 = 一个研究内容/一个核心章节/一项主要创新**，不是“第一章绪论、第二章理论基础”的目录复述。通常只给 2–4 个核心内容写内容段；5 个以上考虑合并相近内容。
+- **排序**：按论文核心内容的实际顺序排（通常对应核心章节），并体现逻辑递进：特征层→模型层→应用/迁移层，或机理层→方法层→验证层。
+- **总—分—总**：背景段提出总缺口；每个内容段解决一个子问题并给出子结果；最后一个内容段可回应总目标。背景段列出的问题，应能在后面的内容段里找到对应解决方法。
+- **编号**：可在每段开头加“（1）（2）（3）”；若学校模板不允许，删除编号，直接以“为了……/针对……”开头。
+- **避免重复**：各内容段的方法名、步骤、结果不要互相复制；如果两个内容段的方法几乎一样，考虑合并。
+- **可选总结段**：默认不单独写；需要升华整体价值时，用 1–2 句收束，不重复各段已经说过的结果。
+
+## 第五步：中英双语规则
+
+**核心原则**：对齐逻辑槽位，不做逐字翻译。中英文必须共享同一套事实、数字、术语、比较结论和语气强度，但句法可以完全不同。流程：源语言事实表 → 逻辑槽位 → 目标语言按自身学术句法重新组句 → 回查数字、术语、缩写、限定语、结论强度 → 去翻译腔。
+
+**时态与人称**
+
+- 背景、普遍规律：一般现在时 / 现在完成时；现有研究缺口：一般现在时 / 现在完成时；方法、步骤：一般现在时或一般过去时，全文统一；实验与结果：一般过去时；结论与意义：一般现在时。
+- 期刊摘要默认 `this paper` / `this study`（部分期刊接受 `we`，同一篇内保持一致）；学位论文默认 `this thesis`（博士论文若学校/领域惯用 `this dissertation`，全文统一）。
+- 避免每句都以 `This paper ...` 开头；可用 `The proposed method ...`, `The framework ...`, `These results ...` 交替承接。
+
+**常用术语与句式**
+
+| 中文 | 英文（推荐） | 备注 |
+| --- | --- | --- |
+| 本文 | this paper / this study（期刊）；this thesis（学位论文） | 不用 `this article`，除非期刊惯用 |
+| 针对……问题 | To address / To tackle / To solve the problem of ... | 不写 `Aiming at the problem of ...`（翻译腔） |
+| 为了…… | To ... / In order to ... | 目的不定式开头即可 |
+| 基于此 | To address these problems, ... / Accordingly, ... | 不必直译 `Based on this` |
+| 提出一种……方法 | proposes a ... method / presents a ... approach | 后接具体方法名 |
+| 设计/构建/建立 | design / construct / build / establish | 模型用 `construct/develop`，指标体用 `establish` |
+| 实现了…… | achieves / enables | `realizes` 偏“意识到”，技术效果优先用 `achieves/enables` |
+| 结果表明 | The results show that ... / Experimental results demonstrate that ... | 不写 `The results verify that ...` |
+| 验证了……的准确性/有效性/适用性 | confirm / validate the accuracy / effectiveness / applicability of ... | 主语可用 `These results` 或 `Experiments` |
+| 优于对比方法 | outperforms the comparison methods / baselines | 算法论文常用 `baselines` |
+| 为……奠定基础 | lays a foundation for ... / provides a basis for ... | 不必堆 `solid` |
+| 为……提供技术手段/支撑 | provides a technical approach / support for ... | `technical means` 也可以，`approach` 更自然 |
+| 具有重要意义 | is of great significance for ... / is essential for ... / is critical to ... | 避免每段都用 `great significance` |
+| 故障/失效 | fault / failure | `fault` 是异常状态，`failure` 是功能丧失 |
+| 老化/退化 | aging / degradation | 美式 `aging` 或英式 `ageing`，全文统一 |
+| 准确率 | accuracy | 不与 `precision` 混用；原文是 precision/recall/F1 时按原文术语 |
+| 鲁棒性 | robustness | 形容词 `robust` |
+| 泛化能力 | generalization ability / capability | 不与 `performance` 混搭 |
+| 工况 | operating condition / working condition | `variable-speed conditions`, `cross-condition` |
+| 强噪声 | strong noise / high noise levels | `under strong noise` 或 `in noisy environments` |
+| 剩余使用寿命 | remaining useful life (RUL) | 首次出现给全称和缩写 |
+| 迁移学习 | transfer learning | 域自适应 `domain adaptation` |
+| 消融实验 | ablation study | 对比实验 `comparison experiment` / `comparative study` |
+
+**中文流水句 → 英文主谓结构**
+
+- 中文：通过引入注意力机制，提高了强噪声下的特征提取能力。→ 自然：By introducing an attention mechanism, the proposed method improves feature extraction under strong noise.
+- 中文：本文提出一种……方法，实现了……，结果验证了……。→ 自然：This paper proposes a ... method that achieves ... . Experimental results confirm ... .
+- 中文：首先构建模型，然后提取特征，最后完成识别。→ 自然：First, a ... model is constructed to ... . Then, ... features are extracted to ... . Finally, ... is performed to complete fault recognition.
+- 一句一个核心意思，平均 15–30 词；超过 40 词考虑拆分。用实义动词，少用 `carry out / conduct / make` 等空动词。避免名词堆叠与 `Aiming at ...`、`This paper mainly studies ...` 等套路开头。摘要中不用 `etc.`、`and so on`；缩写首次出现给全称。
+
+**数字、单位与程度**
+
+- 数字必须一致：中文“97.8%”对应英文“97.8%”；中文“约 8.5 个百分点”对应英文“about 8.5 percentage points”，不能写成“8.5%”。`percentage points` 是两个百分比之差，`percent` 是比例。
+- 范围与限定：约/左右/近 → `approximately / around / nearly`；超过/以上 → `more than / over`；“在……条件下”必须保留 `under ... conditions`。
+- 单位：数字与单位之间通常留空格（`20 ms`, `3.5 kW`, `25 °C`），百分号紧贴数字（`97.8%`）；中英文单位符号一致。
+- “显著”：没有统计检验时英文用 `substantially / markedly / considerably`；只有确实做了显著性检验（p 值）时才用 `significantly`。
+- “大幅/明显”：`substantially / considerably / markedly`；不用 `dramatically` 形容常规实验提升。
+- “较……提升”：`is 8.5 percentage points higher than that of ...` 或 `improves ... by 8.5 percentage points over ...`；先确认原文是相对提升还是绝对差值。
+
+**结论强度与限定语**
+
+| 中文 | 可用的英文 | 注意 |
+| --- | --- | --- |
+| 表明/显示 | indicate / show / suggest | `suggest` 语气较弱，适合初步证据 |
+| 证明/验证 | demonstrate / confirm / validate | `prove` 在实验论文中语气过强，慎用 |
+| 可能/有望 | may / can / is expected to | 不把“可能”译成 `will` |
+| 首次/填补空白 | for the first time / fill the gap | 仅在用户明确提供原创性依据时保留 |
+| 完全解决/彻底解决 | completely solve / fully eliminate | 一般降为 `effectively address / largely overcome`，除非确有严格证明 |
+| 100%/必然 | 100% / inevitably | 除非数据支持，否则删除 |
+| 具有广阔应用前景 | promising for ... applications | 需有应用验证或明确依据，否则改为 `provides a basis for ...` |
+
+原则：**中文强、英文不能更强；中文弱、英文不能更强。** 双语版本的语气强度以较弱的一方为准，必要时回到中文一起降调。
+
+**缩写与术语**：首次出现英文全称 + `(ABC)`，后文统一用 `ABC`；中文首次出现中文译名 + `（ABC）`，后文统一用 `ABC` 或中文，二选一。只在摘要中出现一次的缩写不要定义，直接写全称。方法名、模块名、数据集名、指标名在两边保持同一写法（大小写、连字符、空格）。美式/英式拼写统一，不混用。
+
+## 第六步：缺口处理、改写与诊断
 
 1. **关键事实缺失**（对象 A、核心问题/缺口、方法、至少一个验证结果）：最多问 3 个高价值问题；若用户明确要求“先给模板/先起草”，则输出模板或“待补全稿”，用 `[待补充：……]` 标出缺口，并单列“需确认信息”。不要用模糊措辞掩盖缺失，更不要编造。
-2. **期刊摘要**默认一段到底；若期刊要求结构式摘要，按目标期刊的小标题（如 Background/Methods/Results/Conclusions）重组，不硬套单段。
+2. **期刊摘要**默认一段到底；若期刊要求结构式摘要，按小标题重组，不硬套单段。
 3. **学位论文摘要**先写背景段，再按研究内容顺序写内容段；背景段提出的总缺口要被各内容段逐一回应，最后一段可回应总目标。
-4. **双语**：先按事实表写出主语言，再按槽位写目标语言；逐项核对数字、术语、方法名、比较结论和语气强度。中文“显著提升”没有统计检验时，英文用 substantially/markedly，不用 significantly。
-5. **改写**：先判断原稿缺的是哪个环节，再重写；不要只做同义词替换。保留原稿中所有真实数据和限定语。
+4. **双语**：先按事实表写出主语言，再按槽位写目标语言；逐项核对数字、术语、方法名、比较结论和语气强度。
+5. **改写**：先判断原稿缺的是哪个环节（背景/对象/威胁/缺口/方法/结果/价值/步骤链），再重写；不要只做同义词替换。保留原稿中所有真实数据和限定语。原稿结构错位时按模板重组，不要在原句上小修小补。
+6. **诊断**：按严重程度列问题：致命（编造、无依据“首次/填补空白/彻底解决”、结构完全错位、关键环节缺失、最终稿留占位符）→ 重要（缺口与方法不对应、结果空泛、步骤不递进、双语数字/结论不一致、超长超短）→ 次要（句式重复、连接词过多、个别翻译腔）。先列致命和重要问题，不要用一堆次要问题掩盖结构问题。
 
-## 第五步：自检与输出
+## 第七步：自检清单（成稿前逐项检查）
 
-成稿前逐项检查 `references/quality-gates.md` 的 10 道门槛。若环境可运行脚本，把最终摘要写入临时 UTF-8 文本（段落间空一行），运行：
+1. **体裁匹配**：期刊单段 5 环节；学位论文背景段 + 内容段○1/○2。
+2. **模板覆盖**：期刊的背景、对象、威胁、缺口、方法、结果、价值齐全；学位论文背景 7 环节 + 每个内容段的问题/目的、方法、三步、结果、意义齐全。
+3. **逻辑闭环**：缺口是方法要解决的问题；结果回应缺口；价值由结果支撑；学位论文各内容段回应背景总缺口。
+4. **证据纪律**：没有编造的数字、比例、数据集、基线、应用效果；没有无依据的“首次/填补空白/彻底解决/100%”。
+5. **结果具体度**：写清“在什么条件下、相对什么、达到什么/验证了什么”；不是“效果良好”。
+6. **步骤递进（学位论文）**：首先/然后/最后构成“输入→中间产物→输出”链条，每步有产出。
+7. **篇幅与格式**：期刊单段、无小标题；学位论文分段；字数在目标范围内；无文献引用、图表、公式、章节号。
+8. **语言卫生**：无占位符、无模板槽位、无空话；术语、缩写、单位全文一致。
+9. **双语对齐**：数字、单位、方法名、限定条件、结论强度两边一致；英文自然，无明显翻译腔。
+10. **语气校准**：结论不超过证据强度；保留“在……条件下”等限定；不把“可能”写成“必然”。
 
-```bash
-python scripts/check_abstract.py --mode journal --lang zh abstract_zh.txt
-python scripts/check_abstract.py --mode thesis --lang en abstract_en.txt
-python scripts/check_abstract.py --mode journal --pair abstract_zh.txt abstract_en.txt
-```
-
-脚本只做结构与形式启发式检查，语义逻辑仍需自行复核；脚本报错必须修正后再交付。
+## 输出格式
 
 **默认输出顺序**
 
@@ -106,7 +221,15 @@ python scripts/check_abstract.py --mode journal --pair abstract_zh.txt abstract_
 2. 紧凑的“结构对照”：逐句或逐段标明它承担的环节（如“S1 背景 → S2 对象 → …”）。
 3. 仅在存在假设或待确认事实时，列 1–3 条“需确认”，不要长篇解释。
 
-改写任务输出“修改稿 + 关键修改（3–5 条）”；诊断任务输出“问题清单（按严重程度）+ 修改稿”；模板任务输出带槽位的骨架和一句填写说明。不要在成品摘要里保留 `[槽位]`、`……`、“A（代表……）”等模板痕迹。
+**按任务类型**
+
+- 成稿：最终摘要 + 结构对照 + 需确认（如有）。
+- 改写：修改稿 + 关键修改（3–5 条）。
+- 诊断：问题清单（按严重程度）+ 修改稿。
+- 模板：带槽位的骨架 + 一句填写说明。
+- 翻译：中文摘要 + English Abstract + 双语对齐说明（如有需要）。
+
+不要在成品摘要里保留 `[槽位]`、`……`、“A（代表……）”等模板痕迹；不要在最终稿里输出内部事实表或长篇推理。
 
 ## 不可违反的规则
 
@@ -116,15 +239,3 @@ python scripts/check_abstract.py --mode journal --pair abstract_zh.txt abstract_
 - **不堆砌**：期刊摘要不写“本文首先……其次……最后……”的流水账；学位论文内容段不做章节目录复述。
 - **不翻译腔**：英文摘要用目标语言的学术句法重写，不做逐字对译；术语、缩写、单位全文一致。
 - **不交半成品**：最终稿不留占位符；确实缺信息时，明确说明缺什么、为什么不能编。
-
-## 资源导航
-
-| 文件 | 用途 |
-| --- | --- |
-| `references/journal-abstract.md` | 期刊摘要逐环节写法、句式、变体与禁忌 |
-| `references/thesis-abstract.md` | 学位论文背景段、内容段○1/○2、跨段逻辑与禁忌 |
-| `references/bilingual-writing.md` | 中英双语槽位对齐、时态、术语、数字与语气 |
-| `references/quality-gates.md` | 10 道质量门槛、评分表、反例与改写示范 |
-| `assets/templates/` | 期刊/学位论文 × 中文/英文 四套可填写骨架 |
-| `assets/examples/` | 四篇完整范例（示例数据仅用于演示结构） |
-| `scripts/check_abstract.py` | 结构、长度、占位符、数字一致性的启发式检查 |
