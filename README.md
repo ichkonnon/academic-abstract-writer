@@ -1,8 +1,13 @@
 # Academic Abstract Writer · 学术论文摘要写作 Skill
 
-让 AI 按固定逻辑模板写出**结构完整、逻辑闭合、中英文对应、不编造数据**的期刊论文摘要与学位论文摘要。
+一个可直接加载到 AI Agent 的 `SKILL.md`：让 AI 按固定逻辑模板写出**结构完整、逻辑闭合、中英文对应、不编造数据**的期刊论文摘要与学位论文摘要。
 
-适用于 WorkBuddy、Claude Code、Codex 等支持 `SKILL.md` 的 AI Agent。核心规范不依赖任何第三方库；附带的检查脚本仅使用 Python 标准库（Python 3.8+）。
+仓库只保留两个文件：
+
+- [`SKILL.md`](SKILL.md)：skill 主文件，自包含全部写作规范、模板、双语规则和自检清单。
+- `README.md`：本说明。
+
+不包含示例、脚本、模板附件，避免把演示数据或额外文件带进仓库。
 
 ## 它解决什么问题
 
@@ -40,47 +45,21 @@
   写法○2（问题导向）：针对……问题，本文提出……。首先……；然后……；最后……。结果表明……，为……提供技术手段。
 ```
 
-完整规则、句式库和禁忌见 [`SKILL.md`](SKILL.md) 与 [`references/`](references/)。
-
-## 目录结构
-
-```text
-academic-abstract-writer/
-├── SKILL.md                          # 技能入口：判断流程、核心模板、输出契约
-├── README.md
-├── LICENSE
-├── references/
-│   ├── journal-abstract.md           # 期刊摘要逐环节写法与变体
-│   ├── thesis-abstract.md            # 学位论文背景段、内容段○1/○2、跨段逻辑
-│   ├── bilingual-writing.md          # 中英双语对齐、时态、术语、数字与语气
-│   └── quality-gates.md              # 10 道质量门槛、反例与改写示范
-├── assets/
-│   ├── templates/                    # 4 套可填写骨架（期刊/学位论文 × 中/英）
-│   └── examples/                     # 4 篇完整范例（.txt）
-├── scripts/
-│   └── check_abstract.py             # 启发式结构与双语数字一致性检查
-├── tests/
-│   └── test_check_abstract.py        # 19 个标准库单元测试
-└── .github/workflows/ci.yml          # 自动运行测试与示例检查
-```
-
 ## 安装
 
-把整个仓库放进 Agent 的 skills 目录即可，无需安装依赖。
+把 `SKILL.md` 放进 Agent 的 skills 目录即可，无需安装依赖。
 
 **WorkBuddy（用户级）**
 
 ```bash
-git clone https://github.com/<your-username>/academic-abstract-writer.git ~/.workbuddy-ai/skills/academic-abstract-writer
+git clone https://github.com/ichkonnon/academic-abstract-writer.git ~/.workbuddy-ai/skills/academic-abstract-writer
 ```
 
 Windows 对应目录为 `C:\Users\<用户名>\.workbuddy-ai\skills\academic-abstract-writer\`。项目级可放到 `<项目>/.workbuddy-ai/skills/`。
 
-**其他 Agent**：放入其约定的 skills 目录（例如 Claude Code 的 `~/.claude/skills/`），确保目录内直接包含 `SKILL.md`。也可以直接把 `SKILL.md` 的内容作为系统提示或项目规则使用。
+**其他 Agent**：把 `SKILL.md` 放入其约定的 skills 目录（例如 Claude Code 的 `~/.claude/skills/academic-abstract-writer/`），确保目录内直接包含 `SKILL.md`。也可以直接把 `SKILL.md` 的内容作为系统提示或项目规则使用。
 
 ## 使用示例
-
-在对话中直接描述任务即可，例如：
 
 ```text
 用 academic-abstract-writer 把下面的研究内容写成期刊摘要，中英文各一版：
@@ -105,48 +84,17 @@ Windows 对应目录为 `C:\Users\<用户名>\.workbuddy-ai\skills\academic-abst
 只给我学位论文摘要的模板（背景段 + 写法○1/○2），我自己填。
 ```
 
-**输出约定**：默认先给干净成品，再给紧凑的“结构对照”，必要时列 1–3 条“需确认”；改写任务给“修改稿 + 关键修改”；诊断任务给“问题清单 + 修改稿”。最终摘要中不会保留 `[槽位]`、`……` 等模板痕迹。
+## 输出约定
 
-## 完整范例
+- 默认先给干净成品，再给紧凑的“结构对照”，必要时列 1–3 条“需确认”。
+- 改写任务：修改稿 + 关键修改（3–5 条）。
+- 诊断任务：问题清单（按严重程度）+ 修改稿。
+- 最终摘要中不保留 `[槽位]`、`……` 等模板痕迹。
+- 关键事实缺失时先问（最多 3 个问题），或输出明确标注的“待补全稿”；不编造数字、数据集、对比方法或应用效果。
 
-### 期刊摘要（中文，325 字）
+## 适用范围
 
-> 随着高端装备向高速化、智能化方向发展，旋转机械的服役可靠性受到广泛关注。滚动轴承作为旋转机械的关键支撑部件，广泛应用于航空航天、风力发电和精密机床等领域，其运行状态直接影响整机性能。然而，轴承在长期交变载荷下易发生疲劳剥落、磨损等故障，一旦失效将导致设备停机甚至安全事故，因此实现早期故障的精准诊断对保障系统安全稳定运行具有重要意义。当前研究在强噪声与变工况条件下仍存在特征提取困难、诊断准确率低等问题，难以满足现场应用需求。基于此，本文提出一种融合多尺度卷积与注意力机制的轴承故障诊断方法，实现了强噪声环境下故障特征的自适应提取与精准分类。实验结果表明，该方法在多个公开数据集上的平均诊断准确率达到 99.2%，优于对比方法，验证了所提方法的有效性与鲁棒性，为解决复杂工况下轴承故障诊断难题提供了技术支撑。
-
-对应文件：[`assets/examples/journal-zh.txt`](assets/examples/journal-zh.txt)。英文期刊范例（电池 SOH 估计）见 [`journal-en.txt`](assets/examples/journal-en.txt)，两者是不同主题的独立示例。
-
-### 学位论文摘要（中英双语对照）
-
-[`thesis-zh.txt`](assets/examples/thesis-zh.txt)（1080 字，1 个背景段 + 3 个内容段，分别使用写法○1、○2、○2）与 [`thesis-en.txt`](assets/examples/thesis-en.txt)（662 词）是同一研究“复杂工况下风电机组齿轮箱故障诊断”的中英文版本，数字与单位一一对应，可直接用检查脚本验证。
-
-> 示例中的比例（20%、30%）、准确率（97.8%、99.2%）和提升幅度（8.5 个百分点、28.6%）均为**演示结构的虚构数据**，不是真实文献或实验结果。实际写作必须替换为用户提供的真实数据。
-
-## 检查脚本
-
-把最终摘要保存为 UTF-8 文本（学位论文摘要的段落之间空一行），运行：
-
-```bash
-# 单篇：期刊 / 学位论文，中文 / 英文
-python scripts/check_abstract.py --mode journal --lang zh abstract_zh.txt
-python scripts/check_abstract.py --mode thesis --lang en abstract_en.txt
-
-# 双语：分别检查，并核对两边的数字、百分比与单位
-python scripts/check_abstract.py --mode thesis --pair abstract_zh.txt abstract_en.txt
-
-# 机器可读输出；--strict 把警告也视为失败（适合 CI）
-python scripts/check_abstract.py --mode journal --lang en --json --strict abstract_en.txt
-```
-
-检查内容：
-
-- 期刊：单段、5–7 句、5 个环节线索、首句是否提前出现方法/结果；
-- 学位论文：分段、2–4 个内容段、背景段 7 个环节、每段○1/○2开头、方法、三步链及顺序、结果、意义；
-- 通用：字数/词数、过长句、占位符、文献引用/图表编号、绝对化拔高、空泛结果；
-- 双语：数字与单位是否一致（例如 `8.5%` 与 `8.5 percentage points` 会被判为不一致）。
-
-退出码：`0` 通过；`1` 存在错误（或 `--strict` 下存在警告）；`2` 文件读取失败。
-
-> 脚本是**启发式**的：它只能检查典型表述和形式，不能判断语义是否真的成立。脚本通过不等于逻辑正确，脚本报错也请结合原文判断；语义复核仍按 [`references/quality-gates.md`](references/quality-gates.md) 执行。
+默认适用于理工科与交叉学科的期刊论文和学位论文摘要。若目标期刊或学校有强制模板（结构式摘要、字数上限、是否允许“本文”等），以目标规范优先，再按 `SKILL.md` 的逻辑重排。
 
 ## 设计原则
 
@@ -154,20 +102,4 @@ python scripts/check_abstract.py --mode journal --lang en --json --strict abstra
 2. **事实表驱动**：只使用用户材料中的事实；区分“用户给出”“可合理概括”“缺失”。
 3. **缺口—方法—结果闭环**：缺口必须是方法要解决的问题，结果必须回应缺口，价值必须由结果支撑。
 4. **双语是槽位对齐，不是逐字翻译**：数字、术语、限定条件、结论强度一致，句法各自自然。
-5. **不交半成品**：缺关键事实时先问（最多 3 个问题）或输出明确标注的“待补全稿”，不编造、不保留占位符。
-
-## 测试
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-## 自定义
-
-- 想调整句式或篇幅：改 `references/` 下对应文件，并同步 `assets/templates/`。
-- 想适配特定期刊/学校：把其字数、结构式小标题、是否允许“本文”、关键词数量等要求写入项目规则，或直接告诉 Agent“以该模板为准”。
-- 想增加检查项：改 `scripts/check_abstract.py` 的线索表与测试；新增示例放进 `assets/examples/` 并补测试。
-
-## License
-
-[MIT](LICENSE)
+5. **不交半成品**：缺关键事实时先问或标注待补全，不编造、不保留占位符。
